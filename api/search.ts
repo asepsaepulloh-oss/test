@@ -13,6 +13,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!adapter) return res.status(400).json({ error: 'no adapter for source' });
 
   try {
+    if (!adapter.search) return res.status(400).json({ error: 'adapter does not support search' });
     const results = await adapter.search(q, { query: req.query });
     const body = JSON.stringify(results);
     await cacheSet(cacheKey, body, 60);

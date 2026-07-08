@@ -1,6 +1,6 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
-import { getAdapterForUrl } from '../lib/scrapers';
-import { cacheGet, cacheSet } from '../lib/cache';
+import { getAdapterForUrl } from '../../lib/scrapers';
+import { cacheGet, cacheSet } from '../../lib/cache';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const pathParts = (req.query.path as string[]) || [];
@@ -16,12 +16,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     if (path === '/latest' || path.startsWith('/latest')) {
+      if (!adapter.getKomikLatest) return res.status(400).json({ error: 'adapter does not support latest' });
       const data = await adapter.getKomikLatest({ query: req.query });
       const body = JSON.stringify(data);
       await cacheSet(cacheKey, body, 60);
       return res.status(200).json(data);
     }
 
+    if (!adapter.getKomikDetail) return res.status(400).json({ error: 'adapter does not support detail' });
     const detail = await adapter.getKomikDetail(path, { query: req.query });
     const body = JSON.stringify(detail);
     await cacheSet(cacheKey, body, 300);

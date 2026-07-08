@@ -1,6 +1,6 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
-import { getAdapterForUrl } from '../lib/scrapers';
-import { cacheGet, cacheSet } from '../lib/cache';
+import { getAdapterForUrl } from '../../lib/scrapers';
+import { cacheGet, cacheSet } from '../../lib/cache';
 
 const SANSEKAI_COMPAT = true;
 
@@ -19,6 +19,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     if (path === '/latest' || path.startsWith('/latest')) {
+      if (!adapter.getLatest) return res.status(400).json({ error: 'adapter does not support latest' });
       const data = await adapter.getLatest({ query: req.query });
       const body = JSON.stringify(data);
       await cacheSet(cacheKey, body, 60);
@@ -26,6 +27,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     // For detail paths like /:id
+    if (!adapter.getDetail) return res.status(400).json({ error: 'adapter does not support detail' });
     const detail = await adapter.getDetail(path, { query: req.query });
     const body = JSON.stringify(detail);
     await cacheSet(cacheKey, body, 300);

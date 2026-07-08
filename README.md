@@ -16,13 +16,13 @@ Environment variables (set in Vercel):
 - `SANSEKAI_BASE_URL` (optional) - not used for scrapers, kept for compatibility
 
 Files created:
-- `api/api/anime/[...path].ts` - serverless function
-- `api/api/komik/[...path].ts`
-- `api/api/search.ts`
-- `api/api/chapters/[...path].ts`
-- `api/lib/scrapers.ts` - adapter registry (stubs)
-- `api/lib/cache.ts` - Redis/in-memory cache helper
-- `api/vercel.json` - function config
+- `api/anime/[...path].ts` - serverless function
+- `api/komik/[...path].ts`
+- `api/search.ts`
+- `api/chapters/[...path].ts`
+- `lib/scrapers.ts` - adapter registry (stubs)
+- `lib/cache.ts` - Redis/in-memory cache helper
+- `vercel.json` - function config
 
 Next steps to finish:
 1. Implement real adapters in `api/lib/scrapers.ts` using `cheerio` or `undici`.
